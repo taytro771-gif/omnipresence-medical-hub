@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Encyclopedia | Medical Excellence Hub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@300;400;600&family=Outfit:wght@700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="main.css">
+    <style>
+        .enc-layout {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            overflow: hidden;
+        }
+        .search-bar-wrap {
+            padding: 1rem 2rem;
+            background: rgba(10,10,15,0.8);
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+        .search-input {
+            flex: 1;
+            background: var(--bg-secondary);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            padding: 0.7rem 1.2rem;
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .search-input:focus { border-color: var(--status-distinction); }
+        .category-filter {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .cat-btn {
+            background: var(--bg-secondary);
+            border: 1px solid var(--glass-border);
+            color: var(--text-secondary);
+            padding: 5px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-family: var(--font-mono);
+            transition: all 0.2s;
+        }
+        .cat-btn.active, .cat-btn:hover {
+            border-color: var(--status-distinction);
+            color: var(--status-distinction);
+            background: rgba(0,212,255,0.08);
+        }
+        .term-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 0.75rem;
+            padding: 1.5rem 2rem;
+            overflow-y: auto;
+            flex: 1;
+        }
+        .term-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            padding: 1rem 1.25rem;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .term-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 3px; height: 100%;
+            background: var(--status-distinction);
+            transform: scaleY(0);
+            transition: transform 0.2s;
+        }
+        .term-card:hover::before { transform: scaleY(1); }
+        .term-card:hover {
+            border-color: rgba(0,212,255,0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+        .term-card h4 { font-size: 0.95rem; margin-bottom: 0.25rem; }
+        .term-card .term-source {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+        }
+        .count-display {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            padding: 0 2rem 0.5rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <nav class="sidebar glass-panel" style="border-radius:0;border-right:1px solid var(--glass-border);border-top:none;border-bottom:none;border-left:none;">
+        <div style="text-align:center;margin-bottom:2rem;">
+            <h2 class="text-gradient" style="font-size:1.2rem;">OMNIPRESENCE</h2>
+            <p style="font-size:0.7rem;color:var(--gold-accent);letter-spacing:2px;margin-top:5px;">RESEARCH DOMINATION</p>
+        </div>
+        <a href="index.html" class="nav-item">Nexus Dashboard</a>
+        <a href="encyclopedia.html" class="nav-item active">Knowledge Graph</a>
+        <a href="step-by-step.html" class="nav-item">Sequential Lab</a>
+        <a href="workspace.html" class="nav-item">Workspace Forge</a>
+        <a href="assessment.html" class="nav-item">VOID Engine</a>
+    </nav>
+
+    <main style="padding:0;display:flex;flex-direction:column;overflow:hidden;">
+
+        <header class="glass-header">
+            <div>
+                <h2>The Hyper-Dense <span class="text-crimson">Encyclopedia</span></h2>
+                <p style="font-size:0.8rem;color:var(--text-secondary);">Harrison's · Robbins · Bailey & Love · SNOMED CT · ICD-11</p>
+            </div>
+            <span style="font-family:var(--font-mono);font-size:0.8rem;border:1px solid var(--status-warning);color:var(--status-warning);padding:5px 10px;border-radius:4px;">NO-EXTERNAL-EXIT ACTIVE</span>
+        </header>
+
+        <div class="enc-layout">
+            <div class="search-bar-wrap">
+                <input type="text" class="search-input" id="searchInput" placeholder="Search terms: e.g. 'Apoptosis', 'Logistic', 'Sepsis'...">
+                <div class="category-filter">
+                    <button class="cat-btn active" data-cat="all">All</button>
+                    <button class="cat-btn" data-cat="clinical">Clinical</button>
+                    <button class="cat-btn" data-cat="stats">Statistics</button>
+                    <button class="cat-btn" data-cat="methods">Methods</button>
+                </div>
+            </div>
+
+            <div class="count-display" id="countDisplay"></div>
+            <div class="term-grid" id="termGrid"></div>
+        </div>
+
+    </main>
+</div>
+
+<!-- Modal -->
+<div class="in-house-modal" id="inHouseModal">
+    <div class="modal-content">
+        <button class="close-modal" id="closeModalBtn">&times;</button>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.5rem;border-bottom:1px solid var(--glass-border);padding-bottom:1rem;">
+            <div>
+                <h2 id="modalTerm" class="text-gradient" style="font-size:2rem;margin-bottom:0.5rem;"></h2>
+                <span id="modalSource" style="color:var(--gold-accent);font-family:var(--font-mono);font-size:0.85rem;"></span>
+            </div>
+            <div style="text-align:right;font-family:var(--font-mono);font-size:0.78rem;color:var(--text-secondary);">
+                <div id="modalSnomed" style="margin-bottom:4px;"></div>
+                <div id="modalIcd"></div>
+            </div>
+        </div>
+        <h4 class="mb-1 text-crimson">Clinical Definition</h4>
+        <p id="modalDefinition" class="mb-2" style="font-size:1rem;line-height:1.85;"></p>
+        <h4 class="mb-1 text-gold">Deep Context & Pathophysiology</h4>
+        <p id="modalDeep" class="mb-2" style="background:rgba(0,33,71,0.3);padding:1rem;border-left:4px solid var(--oxford-blue);line-height:1.75;"></p>
+        <h4 class="mb-1" style="color:var(--status-distinction);">Harvard / Oxford Academic Standard</h4>
+        <p id="modalPreview" style="background:rgba(165,28,48,0.1);padding:1rem;border-left:4px solid var(--harvard-crimson);font-style:italic;line-height:1.75;"></p>
+    </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+const CATEGORY_MAP = {
+    "Apoptosis": "clinical", "Myocardial Infarction": "clinical", "Appendicitis": "clinical",
+    "Sepsis": "clinical", "Diabetes Mellitus Type 2": "clinical", "Stroke (Ischaemic)": "clinical",
+    "Hypertension": "clinical", "Pneumonia": "clinical",
+    "Logistic Regression": "stats", "Cox Proportional Hazards": "stats",
+    "Kaplan-Meier Analysis": "stats", "Meta-Analysis": "stats",
+    "Power Calculation": "stats", "P-Value Interpretation": "stats",
+    "Randomized Controlled Trial": "methods", "Systematic Review": "methods",
+    "PICO Framework": "methods", "STROBE Checklist": "methods",
+    "Informed Consent": "methods", "Bias in Research": "methods"
+};
+
+document.addEventListener("DOMContentLoaded", () => {
+    const db = HubEngine.EncyclopediaDB;
+    const terms = Object.keys(db);
+    const termGrid = document.getElementById('termGrid');
+    const searchInput = document.getElementById('searchInput');
+    const countDisplay = document.getElementById('countDisplay');
+    const modal = document.getElementById('inHouseModal');
+    const closeBtn = document.getElementById('closeModalBtn');
+    let activeCategory = 'all';
+
+    function renderGrid(query = '') {
+        termGrid.innerHTML = '';
+        const q = query.toLowerCase();
+        let shown = 0;
+
+        terms.forEach(term => {
+            const cat = CATEGORY_MAP[term] || 'clinical';
+            if (activeCategory !== 'all' && cat !== activeCategory) return;
+            if (q && !term.toLowerCase().includes(q) && !db[term].definition.toLowerCase().includes(q)) return;
+
+            const card = document.createElement('div');
+            card.className = 'term-card';
+            const colors = { clinical: 'var(--harvard-crimson)', stats: 'var(--status-distinction)', methods: 'var(--gold-accent)' };
+            card.innerHTML = `
+                <h4>${term}</h4>
+                <div class="term-source">${db[term].source}</div>
+                <div style="margin-top:0.5rem;display:inline-block;background:rgba(255,255,255,0.05);border:1px solid var(--glass-border);padding:2px 8px;border-radius:10px;font-family:var(--font-mono);font-size:0.68rem;color:${colors[cat] || '#fff'};">${cat.toUpperCase()}</div>
+            `;
+            card.addEventListener('click', () => openModal(term));
+            termGrid.appendChild(card);
+            shown++;
+        });
+
+        countDisplay.innerText = `${shown} of ${terms.length} terms shown`;
+    }
+
+    function openModal(term) {
+        const data = db[term];
+        if (!data) return;
+        document.getElementById('modalTerm').innerText = term;
+        document.getElementById('modalSource').innerText = 'SOURCE: ' + data.source;
+        document.getElementById('modalSnomed').innerText = data.snomed;
+        document.getElementById('modalIcd').innerText = data.icd11;
+        document.getElementById('modalDefinition').innerText = data.definition;
+        document.getElementById('modalDeep').innerText = data.deepContext;
+        document.getElementById('modalPreview').innerText = data.harvardPreview;
+        modal.classList.add('active');
+    }
+
+    searchInput.addEventListener('input', () => renderGrid(searchInput.value));
+
+    document.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            activeCategory = btn.dataset.cat;
+            renderGrid(searchInput.value);
+        });
+    });
+
+    closeBtn.addEventListener('click', () => modal.classList.remove('active'));
+    modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('active'); });
+
+    renderGrid();
+});
+</script>
+</body>
+</html>

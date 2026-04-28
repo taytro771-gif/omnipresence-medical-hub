@@ -1,0 +1,13 @@
+{
+  "name": "omnipresence-medical-hub",
+  "version": "1.0.0",
+  "description": "Dr. Ali Al-Asfour Medical Excellence Hub - Optimized for GitHub Pages",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx -y serve .",
+    "deploy": "git add . && git commit -m 'Deploy' && git push origin main"
+  },
+  "dependencies": {
+    "serve": "^14.2.1"
+  }
+}

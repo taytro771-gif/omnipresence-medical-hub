@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المختبر التسلسلي | OMNIPRESENCE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="main.css">
+    <style>
+        body { font-family: 'Cairo', sans-serif; direction: rtl; text-align: right; }
+        .app-container { grid-template-columns: 1fr 260px; /* Sidebar on right for RTL */ }
+        .sidebar { border-right: none; border-left: 1px solid var(--glass-border); text-align: right; }
+        .nav-item { flex-direction: row-reverse; text-align: right; font-family: 'Cairo', sans-serif; font-size: 1.1rem; }
+        
+        .lms-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            height: calc(100vh - 120px);
+        }
+        
+        /* Theory Panel */
+        .theory-panel {
+            background: var(--bg-secondary);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 2rem;
+            overflow-y: auto;
+            position: relative;
+        }
+        .theory-content {
+            font-size: 1.1rem;
+            line-height: 1.9;
+            color: var(--text-primary);
+        }
+        .theory-content h3 {
+            color: var(--gold-accent);
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+            font-size: 1.3rem;
+        }
+        .theory-content ul {
+            padding-right: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        .theory-content li {
+            margin-bottom: 0.5rem;
+        }
+        .theory-content strong {
+            color: var(--status-distinction);
+        }
+        
+        /* Practice Panel */
+        .practice-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .gate-requirement {
+            background: rgba(165, 28, 48, 0.08);
+            border-right: 4px solid var(--harvard-crimson);
+            padding: 1.5rem;
+            border-radius: 8px;
+            font-size: 1.05rem;
+            color: var(--text-secondary);
+        }
+        .keyword-chip {
+            display: inline-block;
+            background: rgba(0,212,255,0.1);
+            border: 1px solid rgba(0,212,255,0.3);
+            color: var(--status-distinction);
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            padding: 4px 12px;
+            border-radius: 20px;
+            margin-left: 0.5rem;
+            margin-bottom: 0.5rem;
+            direction: ltr;
+        }
+        .keyword-chip.found {
+            background: rgba(0,255,136,0.15);
+            border-color: var(--status-success);
+            color: var(--status-success);
+        }
+        .editor-area {
+            flex: 1;
+            direction: ltr; /* English typing for research */
+            text-align: left;
+            font-family: var(--font-mono);
+            font-size: 1.1rem;
+        }
+        .ai-feedback {
+            min-height: 50px;
+            padding: 1rem;
+            border-radius: 8px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--glass-border);
+            font-size: 1rem;
+        }
+        .progress-bar {
+            height: 6px;
+            background: var(--bg-tertiary);
+            border-radius: 3px;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(270deg, var(--oxford-blue), var(--status-distinction));
+            transition: width 0.5s;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    
+    <!-- Sidebar (Right side for RTL) -->
+    <nav class="sidebar glass-panel">
+        <div style="text-align:center;margin-bottom:2rem;">
+            <h2 class="text-gradient" style="font-size:1.4rem;font-family:var(--font-heading);">OMNIPRESENCE</h2>
+            <p style="font-size:0.8rem;color:var(--gold-accent);letter-spacing:1px;margin-top:5px;">دورة إعداد الباحثين</p>
+        </div>
+        <a href="index.html" class="nav-item">لوحة التحكم (Nexus)</a>
+        <a href="encyclopedia.html" class="nav-item">الموسوعة الطبية</a>
+        <a href="step-by-step.html" class="nav-item active">المختبر الأكاديمي</a>
+        <a href="workspace.html" class="nav-item">مختبر الكتابة (AI)</a>
+        <a href="assessment.html" class="nav-item">نظام التقييم (VOID)</a>
+        
+        <div style="margin-top:auto;padding-top:2rem;border-top:1px solid var(--glass-border);text-align:center;">
+            <button class="btn btn-danger" id="resetBtn" style="font-size:0.9rem;width:100%;">⚠ مسح بيانات الدورة</button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main style="padding:1.5rem;overflow:hidden;display:flex;flex-direction:column;">
+        
+        <header style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+            <div>
+                <h2 class="text-gradient" style="font-size:1.8rem;" id="phaseTitleMain">المختبر التسلسلي للبحث العلمي</h2>
+                <p style="color:var(--text-secondary);font-size:1rem;" id="phaseSubtitle">جاري التحميل...</p>
+            </div>
+            <div style="text-align:left;direction:ltr;">
+                <span style="font-family:var(--font-mono);font-size:0.9rem;color:var(--text-secondary);" id="progressText">0/9 Phases</span>
+                <div class="progress-bar" style="width:150px;margin-top:5px;"><div class="progress-fill" id="progressFill" style="width:0%;"></div></div>
+            </div>
+        </header>
+
+        <div class="lms-layout">
+            
+            <!-- Theory Panel (Right) -->
+            <div class="theory-panel">
+                <span style="background:var(--harvard-crimson);color:#fff;padding:4px 12px;border-radius:20px;font-size:0.85rem;font-weight:bold;" id="phaseBadge">PHASE 1</span>
+                <div class="theory-content" id="theoryContent">
+                    <!-- Loaded from curriculum.js -->
+                </div>
+            </div>
+
+            <!-- Practice Panel (Left) -->
+            <div class="practice-panel">
+                
+                <div class="gate-requirement">
+                    <strong style="color:var(--status-distinction);display:block;margin-bottom:0.5rem;font-size:1.1rem;">◀ المهمة المطلوبة (Gate Check):</strong>
+                    <span id="requirementText"></span>
+                </div>
+
+                <div style="background:var(--bg-secondary);padding:1rem;border-radius:8px;border:1px solid var(--glass-border);">
+                    <div style="font-size:0.9rem;color:var(--text-secondary);margin-bottom:0.5rem;">الكلمات المفتاحية المطلوبة لاجتياز البوابة (باللغة الإنجليزية):</div>
+                    <div id="keywordsContainer"></div>
+                </div>
+
+                <textarea class="editor-area" id="phaseInput" placeholder="اكتب إجابتك هنا باللغة الإنجليزية..."></textarea>
+                
+                <div class="ai-feedback" id="aiFeedback">
+                    <span style="color:var(--text-secondary);">ينتظر محرك الذكاء الاصطناعي إدخالك للتحقق من المنهجية...</span>
+                </div>
+
+                <div style="display:flex;justify-content:flex-end;gap:1rem;align-items:center;">
+                    <span style="font-family:var(--font-mono);font-size:0.9rem;color:var(--text-secondary);direction:ltr;" id="wordCount">0 words</span>
+                    <button class="btn btn-primary" id="evalBtn" style="font-size:1.1rem;padding:0.7rem 2rem;">إرسال للتقييم (AI Check) ◀</button>
+                </div>
+                
+            </div>
+
+        </div>
+
+    </main>
+</div>
+
+<script src="data.js"></script>
+<script src="curriculum.js"></script>
+<script src="ai_engine.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const G = HubEngine.SequenceGating;
+    const Phases = Curriculum.phases;
+    
+    let currentId = G.currentPhase;
+    if (currentId > 9) currentId = 9; // Cap at 9
+
+    const ui = {
+        title: document.getElementById('phaseTitleMain'),
+        subtitle: document.getElementById('phaseSubtitle'),
+        badge: document.getElementById('phaseBadge'),
+        theory: document.getElementById('theoryContent'),
+        requirement: document.getElementById('requirementText'),
+        keywords: document.getElementById('keywordsContainer'),
+        input: document.getElementById('phaseInput'),
+        feedback: document.getElementById('aiFeedback'),
+        evalBtn: document.getElementById('evalBtn'),
+        wordCount: document.getElementById('wordCount'),
+        progressFill: document.getElementById('progressFill'),
+        progressText: document.getElementById('progressText')
+    };
+
+    function renderPhase(id) {
+        const phase = Phases[id - 1];
+        
+        ui.title.innerText = phase.title;
+        ui.subtitle.innerText = phase.subtitle;
+        ui.badge.innerText = `المرحلة ${id}`;
+        
+        // Parse markdown-like syntax for theory
+        let htmlTheory = phase.theory
+            .replace(/### (.*?)\n/g, '<h3>$1</h3>')
+            .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+            .replace(/- (.*?)\n/g, '<ul><li>$1</li></ul>')
+            .replace(/<\/ul>\n<ul>/g, ''); // combine lists
+            
+        ui.theory.innerHTML = htmlTheory;
+        ui.requirement.innerText = phase.requirement;
+        ui.input.placeholder = phase.placeholder;
+        ui.input.value = '';
+        ui.feedback.innerHTML = '<span style="color:var(--text-secondary);">ينتظر محرك الذكاء الاصطناعي إدخالك للتحقق من المنهجية...</span>';
+
+        ui.keywords.innerHTML = '';
+        phase.keywords.forEach(kw => {
+            const span = document.createElement('span');
+            span.className = 'keyword-chip';
+            span.id = `kw-${kw}`;
+            span.innerText = kw;
+            ui.keywords.appendChild(span);
+        });
+
+        updateProgress();
+    }
+
+    function updateProgress() {
+        const phasesData = HubEngine.StorageEngine.load(HubEngine.StorageEngine.KEYS.PHASES_DATA, null);
+        const completed = phasesData ? phasesData.filter(p => p.completed).length : (currentId - 1);
+        const pct = Math.round((completed / 9) * 100);
+        ui.progressFill.style.width = pct + '%';
+        ui.progressText.innerText = `${completed}/9 Phases (${pct}%)`;
+    }
+
+    // Live typing checks
+    ui.input.addEventListener('input', () => {
+        const text = ui.input.value;
+        const wc = text.trim() ? text.trim().split(/\s+/).length : 0;
+        ui.wordCount.innerText = `${wc} words`;
+        
+        const phase = Phases[currentId - 1];
+        phase.keywords.forEach(kw => {
+            const el = document.getElementById(`kw-${kw}`);
+            if (el) {
+                el.className = text.toLowerCase().includes(kw) ? 'keyword-chip found' : 'keyword-chip';
+            }
+        });
+    });
+
+    // Evaluate
+    ui.evalBtn.addEventListener('click', () => {
+        const text = ui.input.value;
+        const phase = Phases[currentId - 1];
+        
+        // Call Advanced AI Engine
+        const result = AIEngine.evaluatePhase(currentId, text, phase.keywords);
+        
+        if (result.pass) {
+            ui.feedback.innerHTML = `<span style="color:var(--status-success);font-weight:bold;">${result.msg}</span><br><span style="color:var(--text-secondary);font-size:0.9rem;">جاري نقلك للمرحلة التالية...</span>`;
+            ui.evalBtn.disabled = true;
+            
+            setTimeout(() => {
+                G.unlockNext();
+                currentId = G.currentPhase;
+                if (currentId > 9) {
+                    window.location.href = 'workspace.html';
+                } else {
+                    renderPhase(currentId);
+                    ui.evalBtn.disabled = false;
+                }
+            }, 2500);
+        } else {
+            ui.feedback.innerHTML = `<span style="color:var(--status-danger);font-weight:bold;">${result.msg}</span>`;
+        }
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+        if (confirm('تحذير: سيتم مسح جميع بيانات الدورة والمختبر. هل أنت متأكد؟')) {
+            HubEngine.StorageEngine.wipe();
+            window.location.reload();
+        }
+    });
+
+    // Initialize
+    renderPhase(currentId);
+});
+</script>
+</body>
+</html>

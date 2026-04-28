@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Platinum Certificate | Medical Excellence Hub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@300;400;600&family=Outfit:wght@700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="main.css">
+</head>
+<body style="background-color: #f0f0f5; color: #111; display: flex; justify-content: center; align-items: center; min-height: 100vh; flex-direction: column;">
+
+    <button class="btn btn-primary" style="position: absolute; top: 2rem; left: 2rem;" onclick="window.location.href='index.html'">Return to Hub</button>
+
+    <div class="certificate-wrapper" id="certWrapper">
+        <div style="margin-bottom: 2rem;">
+            <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="var(--harvard-crimson)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+        </div>
+
+        <h1 class="cert-header">Certificate of Distinction</h1>
+        <h3 style="color: var(--status-distinction); letter-spacing: 2px; text-transform: uppercase;">Medical Research Excellence</h3>
+
+        <div class="cert-body">
+            This is to certify that the researcher has successfully traversed the<br>
+            <strong>Zero-to-Hero Medical Research Architecture</strong>,<br>
+            satisfying the absolute criteria of the 9-Phase Sequential Scaffolding Protocol<br>
+            and defeating the VOID Evaluation Algorithm with a Gfinal score of:
+            <br><br>
+            <strong style="font-size: 2.5rem; color: var(--oxford-blue);" id="finalScoreDisplay">92.5%</strong>
+            <br><br>
+            This manuscript is hereby certified as conforming to Q1 Journal Standards,<br>
+            possessing rigorous methodology, absolute statistical integrity, and zero semantic hallucination.
+        </div>
+
+        <div class="cert-signatures">
+            <div style="text-align: center;">
+                <div style="font-family: 'Brush Script MT', cursive; font-size: 2rem; color: var(--harvard-crimson); margin-bottom: 5px;">Dr. Ali M. N. Al-Asfour</div>
+                <div class="signature-block">Dr. Ali Mohammed Nasser Al-Asfour<br><span style="font-size: 0.8rem; color: #555;">Founder & Chief Medical Officer</span></div>
+            </div>
+
+            <div style="text-align: center;">
+                <div style="font-family: 'Brush Script MT', cursive; font-size: 2rem; color: var(--oxford-blue); margin-bottom: 5px;">Taha Al-Asfour</div>
+                <div class="signature-block">Taha Al-Asfour<br><span style="font-size: 0.8rem; color: #555;">Architectural Mentor</span></div>
+            </div>
+        </div>
+        
+        <div style="margin-top: 3rem; font-family: var(--font-mono); font-size: 0.7rem; color: #888;">
+            VERIFICATION HASH: <span id="hashDisplay"></span><br>
+            ISSUED BY OMNIPRESENCE ENGINE
+        </div>
+    </div>
+
+    <button class="btn btn-gold mt-2" onclick="window.print()">Print / Save as PDF</button>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const resultStr = localStorage.getItem('voidResult');
+        if (resultStr) {
+            const result = JSON.parse(resultStr);
+            document.getElementById('finalScoreDisplay').innerText = result.score + '%';
+        }
+        
+        // Generate random hash
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+        let hash = 'VOID-';
+        for(let i=0; i<16; i++) {
+            hash += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        document.getElementById('hashDisplay').innerText = hash;
+    });
+</script>
+</body>
+</html>

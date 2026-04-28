@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مختبر الكتابة المتقدم | OMNIPRESENCE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="main.css">
+    <style>
+        body { font-family: 'Cairo', sans-serif; direction: rtl; text-align: right; }
+        .app-container { grid-template-columns: 1fr 380px; }
+        .sidebar { border-right: none; border-left: 1px solid var(--glass-border); text-align: right; }
+        .nav-item { flex-direction: row-reverse; text-align: right; font-family: 'Cairo', sans-serif; font-size: 1.1rem; }
+        
+        .forge-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            height: calc(100vh - 120px);
+        }
+        
+        .editor-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            height: 100%;
+        }
+        
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            padding: 0.75rem 1rem;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            border: 1px solid var(--glass-border);
+            direction: ltr; /* English buttons */
+        }
+        .tool-btn {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--glass-border);
+            color: var(--text-secondary);
+            padding: 5px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-family: var(--font-mono);
+            transition: all 0.2s;
+        }
+        .tool-btn:hover { background: var(--glass-border); color: var(--text-primary); }
+        .tool-btn.template-btn { border-color: rgba(0,212,255,0.3); color: var(--status-distinction); }
+        .tool-btn.template-btn:hover { background: rgba(0,212,255,0.1); }
+        
+        .editor-area {
+            flex: 1;
+            direction: ltr;
+            text-align: left;
+            font-family: 'Inter', sans-serif;
+            font-size: 1.15rem;
+            line-height: 1.8;
+            padding: 2rem;
+        }
+        
+        /* Swarm Panel */
+        .swarm-panel {
+            background: var(--bg-secondary);
+            border-left: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+        .swarm-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--glass-border);
+            text-align: center;
+        }
+        .agent-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .agent-message {
+            padding: 1rem;
+            border-radius: 8px;
+            border-right: 4px solid; /* RTL right border */
+            font-size: 0.95rem;
+            line-height: 1.6;
+            background: var(--bg-tertiary);
+            direction: rtl;
+        }
+        .msg-success { border-color: var(--status-success); background: rgba(0,255,136,0.05); }
+        .msg-warning { border-color: var(--status-warning); background: rgba(255,204,0,0.05); }
+        .msg-danger { border-color: var(--status-danger); background: rgba(255,51,51,0.05); }
+        
+        .agent-name {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            font-weight: bold;
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--gold-accent);
+            direction: ltr;
+            text-align: left;
+        }
+        
+        .gfinal-mini {
+            padding: 1.5rem;
+            border-top: 1px solid var(--glass-border);
+            text-align: center;
+            background: rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    
+    <!-- Main Content (Editor) -->
+    <main style="padding:1.5rem;display:flex;flex-direction:column;height:100vh;overflow:hidden;">
+        
+        <header style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+            <div>
+                <h2 class="text-gradient" style="font-size:1.8rem;font-family:var(--font-heading);">Workspace Forge (مختبر الكتابة الذكي)</h2>
+                <p style="color:var(--text-secondary);font-size:1rem;">كتابة المخطوطة البحثية مع توجيه حي من محرك الذكاء الاصطناعي</p>
+            </div>
+            <div style="font-family:var(--font-mono);font-size:0.9rem;color:var(--status-success);" id="saveIndicator">
+                ✓ Auto-saved
+            </div>
+        </header>
+
+        <div class="editor-wrapper">
+            <div class="toolbar">
+                <span style="color:var(--text-secondary);align-self:center;margin-right:10px;">Insert Template:</span>
+                <button class="tool-btn template-btn" onclick="insertTemplate('imrad')">Full IMRaD</button>
+                <button class="tool-btn template-btn" onclick="insertTemplate('abstract')">Abstract</button>
+                <button class="tool-btn template-btn" onclick="insertTemplate('strobe')">STROBE Methods</button>
+                <span style="margin-left:auto;"></span>
+                <button class="tool-btn" style="border-color:var(--status-danger);color:var(--status-danger);" onclick="clearEditor()">Clear All</button>
+            </div>
+
+            <textarea class="editor-area" id="forgeEditor" placeholder="Begin typing your research manuscript here in English. The AI engine will analyze your syntax, semantics, and methodology in real-time..."></textarea>
+        </div>
+        
+    </main>
+
+    <!-- Swarm Panel (Sidebar Right) -->
+    <div class="swarm-panel">
+        <div class="swarm-header">
+            <h3 class="text-gold" style="font-family:var(--font-mono);font-size:1.1rem;letter-spacing:1px;direction:ltr;">⬡ AI Swarm Telemetry</h3>
+            <div style="font-family:var(--font-mono);font-size:0.85rem;color:var(--text-secondary);margin-top:0.5rem;direction:ltr;" id="wordCount">0 words</div>
+        </div>
+
+        <div class="agent-list" id="agentPanel">
+            <div style="text-align:center;padding:2rem;color:var(--text-secondary);font-size:1rem;">
+                <div style="font-size:2.5rem;margin-bottom:1rem;color:var(--oxford-blue);">⬡</div>
+                ابدأ الكتابة باللغة الإنجليزية في المختبر.<br>ستقوم خوارزميات الذكاء الاصطناعي (AI Engine) بتحليل النص فورياً وعرض الملاحظات الأكاديمية هنا.
+            </div>
+        </div>
+
+        <div class="gfinal-mini">
+            <div style="font-size:0.9rem;color:var(--text-secondary);margin-bottom:0.5rem;">التقييم التقديري المؤقت (Gfinal)</div>
+            <div style="font-size:2.5rem;font-family:var(--font-mono);font-weight:bold;color:var(--status-distinction);" id="liveScore">--%</div>
+            <button class="btn btn-primary" style="width:100%;margin-top:1rem;font-size:1.1rem;" onclick="window.location.href='assessment.html'">الانتقال للتقييم النهائي (VOID) ◀</button>
+        </div>
+    </div>
+
+</div>
+
+<script src="data.js"></script>
+<script src="ai_engine.js"></script>
+<script>
+const Templates = {
+    imrad: `TITLE: [Your Title]\n\nABSTRACT\nBackground: \nMethods: \nResults: \nConclusion: \n\nINTRODUCTION\n[Context and rationale]\n\nMETHODS\nStudy Design:\nParticipants:\nStatistical Analysis:\n\nRESULTS\n[Main findings]\n\nDISCUSSION\n[Interpretation and limitations]\n\nDECLARATIONS\nEthics: \nConflicts of Interest: \nFunding: `,
+    abstract: `ABSTRACT (Structured)\nBackground: \nObjective: \nMethods: \nResults: \nConclusion: `,
+    strobe: `METHODS (STROBE Compliant)\nStudy Design: Retrospective cohort study.\nSetting: \nParticipants: \nVariables: \nBias: \nStatistical Methods: `
+};
+
+document.addEventListener("DOMContentLoaded", () => {
+    const editor = document.getElementById('forgeEditor');
+    const agentPanel = document.getElementById('agentPanel');
+    const wordCountEl = document.getElementById('wordCount');
+    const liveScoreEl = document.getElementById('liveScore');
+    const saveIndicator = document.getElementById('saveIndicator');
+    
+    // Load saved data
+    const saved = HubEngine.StorageEngine.load(HubEngine.StorageEngine.KEYS.WORKSPACE_TEXT, '');
+    if (saved) {
+        editor.value = saved;
+        analyze();
+    }
+
+    let typingTimer;
+    editor.addEventListener('keyup', () => {
+        clearTimeout(typingTimer);
+        const text = editor.value;
+        const wc = text.trim() ? text.trim().split(/\s+/).length : 0;
+        wordCountEl.innerText = `${wc} words`;
+        
+        saveIndicator.style.opacity = 0;
+        typingTimer = setTimeout(() => {
+            analyze();
+            HubEngine.StorageEngine.save(HubEngine.StorageEngine.KEYS.WORKSPACE_TEXT, text);
+            saveIndicator.style.opacity = 1;
+        }, 1500);
+    });
+
+    function analyze() {
+        const text = editor.value;
+        if (!text.trim() || text.length < 20) return;
+
+        const analysis = AIEngine.analyzeManuscript(text);
+        
+        agentPanel.innerHTML = '';
+        if (analysis.feedback.length === 0 && analysis.wordCount < 50) {
+             agentPanel.innerHTML = '<div style="text-align:center;padding:2rem;color:var(--text-secondary);">استمر في الكتابة... الذكاء الاصطناعي يحلل الهيكلة.</div>';
+             return;
+        }
+
+        analysis.feedback.forEach(f => {
+            const div = document.createElement('div');
+            div.className = `agent-message msg-${f.type}`;
+            div.innerHTML = `<span class="agent-name">[${f.agent}]</span>${f.msg}`;
+            agentPanel.appendChild(div);
+        });
+
+        liveScoreEl.innerText = analysis.gfinal + '%';
+        liveScoreEl.style.color = analysis.gfinal >= 89 ? 'var(--status-distinction)' : analysis.gfinal >= 55 ? 'var(--status-warning)' : 'var(--status-danger)';
+        
+        // Save semantic penalty for VOID
+        const penalty = 100 - analysis.scores.semantic;
+        HubEngine.StorageEngine.save(HubEngine.StorageEngine.KEYS.OMNI_PENALTY, penalty);
+    }
+});
+
+function insertTemplate(key) {
+    const editor = document.getElementById('forgeEditor');
+    if (editor.value.trim().length === 0 || confirm('سيتم مسح النص الحالي وإدراج القالب. هل أنت متأكد؟')) {
+        editor.value = Templates[key];
+        editor.dispatchEvent(new Event('keyup'));
+        editor.focus();
+    }
+}
+
+function clearEditor() {
+    if (confirm('هل أنت متأكد من مسح جميع النصوص؟ لا يمكن التراجع عن هذا الإجراء.')) {
+        document.getElementById('forgeEditor').value = '';
+        document.getElementById('forgeEditor').dispatchEvent(new Event('keyup'));
+    }
+}
+</script>
+</body>
+</html>

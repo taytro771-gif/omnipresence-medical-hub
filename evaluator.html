@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VOID Judge | Medical Excellence Hub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@300;400;600&family=Outfit:wght@700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="main.css">
+    <style>
+        .judge-screen {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: #000;
+            text-align: center;
+            padding: 2rem;
+        }
+        .gfinal-massive {
+            font-size: 8rem;
+            font-family: var(--font-heading);
+            margin: 2rem 0;
+            text-shadow: 0 0 30px rgba(255,255,255,0.2);
+        }
+    </style>
+</head>
+<body>
+
+<div class="judge-screen" id="judgeScreen">
+    <h1 style="color: var(--text-secondary); letter-spacing: 10px; font-weight: 300;">VOID ALGORITHM JUDGMENT</h1>
+    <div class="gfinal-massive" id="gfinalDisplay">--%</div>
+    <h2 id="verdictDisplay" style="font-size: 2.5rem; margin-bottom: 2rem;">PROCESSING...</h2>
+    
+    <div id="actionContainer"></div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const resultStr = localStorage.getItem('voidResult');
+        const judgeScreen = document.getElementById('judgeScreen');
+        const gfinalDisplay = document.getElementById('gfinalDisplay');
+        const verdictDisplay = document.getElementById('verdictDisplay');
+        const actionContainer = document.getElementById('actionContainer');
+
+        if (!resultStr) {
+            gfinalDisplay.innerText = "ERROR";
+            verdictDisplay.innerText = "No Data Found. Return to Forge.";
+            actionContainer.innerHTML = `<button class="btn btn-primary" onclick="window.location.href='index.html'">Return to Hub</button>`;
+            return;
+        }
+
+        const result = JSON.parse(resultStr);
+        
+        // Glitch effect before showing result
+        let glitchCounter = 0;
+        const glitchInterval = setInterval(() => {
+            gfinalDisplay.innerText = (Math.random() * 100).toFixed(1) + "%";
+            glitchCounter++;
+            if (glitchCounter > 15) {
+                clearInterval(glitchInterval);
+                displayFinal(result);
+            }
+        }, 100);
+
+        function displayFinal(res) {
+            gfinalDisplay.innerText = res.score + "%";
+            verdictDisplay.innerText = res.verdict;
+
+            if (res.wipe) {
+                gfinalDisplay.style.color = 'var(--status-danger)';
+                gfinalDisplay.style.textShadow = '0 0 40px var(--status-danger)';
+                verdictDisplay.style.color = 'var(--status-danger)';
+                judgeScreen.style.background = 'radial-gradient(circle at center, #2a0000 0%, #000 80%)';
+                
+                actionContainer.innerHTML = `
+                    <div class="wipe-alert mb-2">
+                        <h3>PROGRESS ANNIHILATION COMPLETE</h3>
+                        <p>You failed to meet the 55% threshold. All data wiped. Start from Zero.</p>
+                    </div>
+                    <button class="btn btn-danger" onclick="window.location.href='index.html'">Acknowledge & Restart</button>
+                `;
+            } else if (res.distinction) {
+                gfinalDisplay.style.color = 'var(--status-distinction)';
+                gfinalDisplay.style.textShadow = '0 0 40px var(--status-distinction)';
+                verdictDisplay.style.color = 'var(--status-distinction)';
+                judgeScreen.style.background = 'radial-gradient(circle at center, #001a2a 0%, #000 80%)';
+                
+                actionContainer.innerHTML = `
+                    <button class="btn btn-gold" style="font-size: 1.5rem; padding: 1.5rem 3rem;" onclick="window.location.href='certificate.html'">CLAIM PLATINUM CERTIFICATE</button>
+                `;
+            } else {
+                gfinalDisplay.style.color = 'var(--text-primary)';
+                verdictDisplay.style.color = 'var(--text-secondary)';
+                actionContainer.innerHTML = `
+                    <p class="text-secondary mb-2">You passed the technical requirements but did not achieve the 89% Distinction mark.</p>
+                    <button class="btn btn-primary" onclick="window.location.href='workspace.html'">Return to Forge to Improve</button>
+                `;
+            }
+        }
+    });
+</script>
+</body>
+</html>

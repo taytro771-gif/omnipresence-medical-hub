@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محرك التقييم VOID | OMNIPRESENCE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="main.css">
+    <style>
+        body { font-family: 'Cairo', sans-serif; direction: rtl; text-align: right; }
+        .app-container { grid-template-columns: 1fr 260px; }
+        .sidebar { border-right: none; border-left: 1px solid var(--glass-border); text-align: right; }
+        .nav-item { flex-direction: row-reverse; text-align: right; font-family: 'Cairo', sans-serif; font-size: 1.1rem; }
+        
+        .score-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--glass-border);
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .score-val {
+            font-size: 3rem;
+            font-family: var(--font-mono);
+            margin: 0.75rem 0;
+            font-weight: bold;
+            direction: ltr;
+        }
+        .weight-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--glass-border);
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            margin-bottom: 0.5rem;
+            direction: ltr;
+        }
+        
+        .threshold-indicator {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin: 2rem 0;
+        }
+        .threshold-item {
+            text-align: center;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            border: 1px solid var(--glass-border);
+            flex: 1;
+        }
+        
+        .analysis-log {
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            padding: 1.5rem;
+            font-family: var(--font-mono);
+            font-size: 0.95rem;
+            direction: ltr;
+            text-align: left;
+            line-height: 1.8;
+            border-left: 4px solid var(--harvard-crimson);
+            margin-bottom: 2rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    
+    <nav class="sidebar glass-panel">
+        <div style="text-align:center;margin-bottom:2rem;">
+            <h2 class="text-gradient" style="font-size:1.4rem;font-family:var(--font-heading);">OMNIPRESENCE</h2>
+        </div>
+        <a href="index.html" class="nav-item">لوحة التحكم (Nexus)</a>
+        <a href="encyclopedia.html" class="nav-item">الموسوعة الطبية</a>
+        <a href="step-by-step.html" class="nav-item">المختبر الأكاديمي</a>
+        <a href="workspace.html" class="nav-item">مختبر الكتابة (AI)</a>
+        <a href="assessment.html" class="nav-item active">نظام التقييم (VOID)</a>
+    </nav>
+
+    <main style="padding:2.5rem;overflow-y:auto;">
+        
+        <header style="text-align:center;margin-bottom:2.5rem;">
+            <h2 class="text-gradient" style="font-size:2.5rem;">محرك التقييم الصارم (VOID Engine)</h2>
+            <p style="color:var(--text-secondary);font-size:1.1rem;">تقييم الخوارزمية النهائي بناءً على معايير المجلات الطبية Q1</p>
+            <div style="font-family:var(--font-mono);color:var(--text-secondary);margin-top:0.5rem;direction:ltr;">Gfinal = ω₁(Syntax) + ω₂(Semantic) + ω₃(Statistical) + ω₄(Ethical)</div>
+        </header>
+
+        <div class="threshold-indicator">
+            <div class="threshold-item" style="border-color:rgba(255,51,51,0.3);">
+                <div style="color:var(--status-danger);font-size:1.2rem;font-weight:bold;direction:ltr;">&lt; 55%</div>
+                <div>فشل تام - محو التقدم</div>
+            </div>
+            <div class="threshold-item" style="border-color:rgba(255,204,0,0.3);">
+                <div style="color:var(--status-warning);font-size:1.2rem;font-weight:bold;direction:ltr;">55–69%</div>
+                <div>نجاح هامشي</div>
+            </div>
+            <div class="threshold-item" style="border-color:rgba(255,255,255,0.1);">
+                <div style="font-size:1.2rem;font-weight:bold;direction:ltr;">70–88%</div>
+                <div>نجاح تقني</div>
+            </div>
+            <div class="threshold-item" style="border-color:rgba(0,212,255,0.3);">
+                <div style="color:var(--status-distinction);font-size:1.2rem;font-weight:bold;direction:ltr;">≥ 89%</div>
+                <div>شهادة التميز 🏆</div>
+            </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem;">
+            <div class="score-card" style="border-top:4px solid var(--oxford-blue);">
+                <div class="weight-badge">ω₁ = 0.15</div>
+                <h4 style="color:var(--text-secondary);">هيكلة البحث (Syntax)</h4>
+                <div class="score-val" id="scSyn">--</div>
+            </div>
+            <div class="score-card" style="border-top:4px solid var(--status-distinction);">
+                <div class="weight-badge">ω₂ = 0.35</div>
+                <h4 style="color:var(--text-secondary);">الدلالات (Semantic)</h4>
+                <div class="score-val" id="scSem">--</div>
+            </div>
+            <div class="score-card" style="border-top:4px solid var(--status-warning);">
+                <div class="weight-badge">ω₃ = 0.30</div>
+                <h4 style="color:var(--text-secondary);">الإحصاء (Statistical)</h4>
+                <div class="score-val" id="scStat">--</div>
+            </div>
+            <div class="score-card" style="border-top:4px solid var(--harvard-crimson);">
+                <div class="weight-badge">ω₄ = 0.20</div>
+                <h4 style="color:var(--text-secondary);">الأخلاقيات (Ethical)</h4>
+                <div class="score-val" id="scEth">--</div>
+            </div>
+        </div>
+
+        <div class="analysis-log" id="logPanel">
+            <!-- AI Logs -->
+            [SYSTEM] Reading workspace data...<br>
+        </div>
+
+        <div style="text-align:center;">
+            <button class="btn btn-primary" id="judgeBtn" style="font-size:1.4rem;padding:1rem 3rem;">استدعاء الحكم النهائي (SUMMON JUDGE)</button>
+        </div>
+
+    </main>
+</div>
+
+<script src="data.js"></script>
+<script src="ai_engine.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const SK = HubEngine.StorageEngine;
+    const text = SK.load(SK.KEYS.WORKSPACE_TEXT, '');
+    const logPanel = document.getElementById('logPanel');
+    const judgeBtn = document.getElementById('judgeBtn');
+
+    if (!text || text.trim().split(/\s+/).length < 50) {
+        logPanel.innerHTML += `<span style="color:var(--status-danger);">[ERROR] Insufficient data. The manuscript must contain at least 50 words to be judged. Return to Workspace Forge.</span>`;
+        judgeBtn.disabled = true;
+        return;
+    }
+
+    const analysis = AIEngine.analyzeManuscript(text);
+
+    // Animate scores
+    const scores = analysis.scores;
+    document.getElementById('scSyn').innerText = scores.syntax + '%';
+    document.getElementById('scSem').innerText = scores.semantic + '%';
+    document.getElementById('scStat').innerText = scores.stat + '%';
+    document.getElementById('scEth').innerText = scores.ethics + '%';
+
+    logPanel.innerHTML += `[SYSTEM] Analyzing ${analysis.wordCount} words...<br>`;
+    
+    analysis.feedback.forEach(f => {
+        let col = f.type === 'danger' ? 'var(--status-danger)' : f.type === 'warning' ? 'var(--status-warning)' : 'var(--status-success)';
+        logPanel.innerHTML += `<span style="color:${col};">[${f.agent.toUpperCase()}] ${f.msg.replace(/✓|✗|⚠/g, '')}</span><br>`;
+    });
+
+    logPanel.innerHTML += `<br>[SYSTEM] Gfinal computation ready. Gfinal = ${analysis.gfinal}%`;
+
+    judgeBtn.addEventListener('click', () => {
+        const result = {
+            score: analysis.gfinal,
+            wipe: analysis.gfinal < 55,
+            distinction: analysis.gfinal >= 89,
+            verdict: analysis.gfinal < 55 ? "فشل. سيتم محو تقدمك." : analysis.gfinal >= 89 ? "امتياز! أداء بحثي مطابق لمعايير هارفارد." : "نجاح تقني. يمكنك تحسين النص."
+        };
+        SK.save(SK.KEYS.VOID_RESULT, result);
+        window.location.href = 'evaluator.html'; // Assuming evaluator.html handles the final splash screen
+    });
+});
+</script>
+</body>
+</html>
