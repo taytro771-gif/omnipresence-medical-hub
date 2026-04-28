@@ -1,4 +1,4 @@
-# OMNIPRESENCE One-Click Deploy Script
+# OMNIPRESENCE One-Click Deploy Script (V2 - Force Sync)
 $repoUrl = "https://github.com/taytro771-gif/omnipresence-medical-hub.git"
 Write-Host "--- OMNIPRESENCE Deployment System ---" -ForegroundColor Cyan
 Write-Host "Target: $repoUrl" -ForegroundColor Gray
@@ -11,7 +11,7 @@ if (!(Test-Path .git)) {
 
 # 2. Add files and commit
 git add .
-git commit -m "Initial Deployment for OMNIPRESENCE Platform"
+git commit -m "Deployment for OMNIPRESENCE Platform"
 Write-Host "[+] Files staged and committed." -ForegroundColor Green
 
 # 3. Add remote and push
@@ -19,8 +19,9 @@ git remote remove origin 2>$null
 git remote add origin $repoUrl
 git branch -M main
 
-Write-Host "[*] Pushing to GitHub... Please wait." -ForegroundColor Yellow
-git push -u origin main
+Write-Host "[*] Synchronizing with GitHub (Force)... Please wait." -ForegroundColor Yellow
+# Using --force to overwrite initial README/License if they exist
+git push -u origin main --force
 
 if ($LASTEXITCODE -eq 0) {
     Write-Host "`n[SUCCESS] Project uploaded to GitHub!" -ForegroundColor Green
